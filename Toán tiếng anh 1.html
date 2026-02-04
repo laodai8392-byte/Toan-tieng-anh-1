@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Violympic Math Grade 1 (English)</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#eef6ff;
+    padding:20px;
+}
+.container{
+    max-width:600px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+h1{text-align:center;}
+.timer{
+    text-align:center;
+    color:red;
+    font-size:18px;
+}
+.progress{text-align:center;margin:10px 0;}
+.answers label{
+    display:block;
+    font-size:18px;
+    margin:8px 0;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+    background:#3498db;
+    color:white;
+    border:none;
+    border-radius:6px;
+}
+button:disabled{background:gray;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ACCESS CODE -->
+<div id="login">
+    <h1>🔐 ENTER TEST CODE</h1>
+    <p>Test code:</p>
+    <input id="accessCode">
+    <br><br>
+    <button onclick="checkCode()">Start</button>
+    <p id="error" style="color:red;"></p>
+</div>
+
+<!-- QUIZ -->
+<div id="quizBox" class="hidden">
+<h1>MATH – GRADE 1</h1>
+
+<div class="timer">
+⏱️ Time left: <span id="time">1800</span> seconds
+</div>
+
+<div class="progress">
+Question <span id="current">1</span> / 30
+</div>
+
+<div id="question" style="font-size:22px;"></div>
+<div class="answers" id="answers"></div>
+
+<div style="text-align:center;margin-top:15px">
+<button id="nextBtn" onclick="nextQuestion()" disabled>Next</button>
+</div>
+</div>
+
+</div>
+
+<script>
+const CODE = "TTA-X12QRW";
+const POINT = 10;
+
+// 30 DIFFERENT QUESTIONS
+let questions = [
+{q:"2 + 3 = ?",a:["4","5","6"],c:1},
+{q:"5 + 4 = ?",a:["8","9","10"],c:1},
+{q:"6 + 2 = ?",a:["7","8","9"],c:1},
+{q:"7 + 3 = ?",a:["9","10","11"],c:1},
+{q:"9 + 1 = ?",a:["8","9","10"],c:2},
+{q:"4 + 5 = ?",a:["8","9","10"],c:1},
+{q:"8 + 1 = ?",a:["7","8","9"],c:2},
+{q:"10 + 0 = ?",a:["0","10","1"],c:1},
+{q:"6 - 2 = ?",a:["3","4","5"],c:1},
+{q:"5 - 3 = ?",a:["1","2","3"],c:1},
+{q:"7 - 4 = ?",a:["2","3","4"],c:1},
+{q:"9 - 5 = ?",a:["3","4","5"],c:1},
+{q:"8 - 6 = ?",a:["1","2","3"],c:1},
+{q:"10 - 7 = ?",a:["2","3","4"],c:1},
+{q:"6 - 1 = ?",a:["4","5","6"],c:1},
+{q:"What comes after 4?",a:["3","5","6"],c:1},
+{q:"What comes before 6?",a:["4","5","7"],c:1},
+{q:"Which number is bigger than 7?",a:["6","7","8"],c:2},
+{q:"Which number is smaller than 5?",a:["4","5","6"],c:0},
+{q:"Which is the biggest number?",a:["3","7","5"],c:1},
+{q:"Which is the smallest number?",a:["2","6","4"],c:0},
+{q:"3 + 3 = ?",a:["5","6","7"],c:1},
+{q:"4 + 4 = ?",a:["7","8","9"],c:1},
+{q:"9 - 3 = ?",a:["5","6","7"],c:1},
+{q:"8 - 3 = ?",a:["4","5","6"],c:1},
+{q:"5 + 0 = ?",a:["0","5","1"],c:1},
+{q:"0 + 7 = ?",a:["0","6","7"],c:2},
+{q:"10 - 0 = ?",a:["10","0","1"],c:0},
+{q:"Which number is between 4 and 6?",a:["3","5","7"],c:1},
+{q:"2 + 5 = ?",a:["6","7","8"],c:1}
+];
+
+let index=0, correct=0, wrong=0;
+let timeLeft=1800, timer;
+
+// CHECK CODE
+function checkCode(){
+    if(document.getElementById("accessCode").value.trim()===CODE){
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("quizBox").classList.remove("hidden");
+        startTimer();
+        showQuestion();
+    }else{
+        document.getElementById("error").innerText="❌ Wrong code!";
+    }
+}
+
+// SHOW QUESTION
+function showQuestion(){
+    document.getElementById("current").innerText=index+1;
+    document.getElementById("question").innerText=questions[index].q;
+    let html="";
+    questions[index].a.forEach((x,i)=>{
+        html+=`<label><input type="radio" name="ans" value="${i}" onchange="enableNext()"> ${x}</label>`;
+    });
+    document.getElementById("answers").innerHTML=html;
+    document.getElementById("nextBtn").disabled=true;
+}
+
+function enableNext(){
+    document.getElementById("nextBtn").disabled=false;
+}
+
+// NEXT QUESTION
+function nextQuestion(){
+    let sel=document.querySelector('input[name="ans"]:checked');
+    if(sel && parseInt(sel.value)===questions[index].c) correct++;
+    else wrong++;
+
+    index++;
+    if(index<30) showQuestion();
+    else finish();
+}
+
+// TIMER
+function startTimer(){
+    timer=setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").innerText=timeLeft;
+        if(timeLeft<=0) finish();
+    },1000);
+}
+
+// FINISH
+function finish(){
+    clearInterval(timer);
+    let score=correct*POINT;
+    alert(
+`🎉 FINAL RESULT
+
+✔️ Correct answers: ${correct}
+❌ Wrong answers: ${wrong}
+
+🏆 Total score: ${score} / 300`
+    );
+    location.reload();
+}
+</script>
+
+</body>
+</html>
